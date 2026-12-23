@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:opsz,wght@6..72,400..700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1d2bd1;--hi:#e4ff3a;--ink:#0b0e2e;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--blue);color:#fff;font:16px/1.5 Archivo,Arial,sans-serif}
+.wrap{max-width:1140px;margin:auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;padding:18px 0;border-bottom:2px solid #ffffff55;font-weight:700}
+h1{font-size:clamp(3rem,11vw,8.5rem);font-stretch:62%;font-weight:900;line-height:.9;text-transform:uppercase;margin:48px 0 32px}
+h1 mark{background:var(--hi);color:var(--ink);padding:0 .1em;display:inline-block;transform:rotate(-2deg)}
+form{display:flex;flex-wrap:wrap;background:var(--paper);border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink)}
+input{flex:1 1 280px;min-width:0;border:0;padding:22px;font:500 1.25rem Archivo,Arial,sans-serif;color:var(--ink)}
+button{font:800 1rem Archivo,Arial,sans-serif;cursor:pointer;background:var(--hi);color:var(--ink);border:0;padding:18px 30px}
+button:hover{background:#fff000}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,input:focus-visible{outline:4px solid #ff5ca8;outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0}
+.chips button{background:none;color:#fff;border:2px solid #ffffff88;border-radius:99px;padding:7px 14px;font-weight:600;font-size:.9rem}
+.chips button:hover{background:#fff;color:var(--blue)}
+#msg{min-height:1.5em;font-weight:700;color:var(--hi)}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);list-style:none;margin:16px 0 56px;padding:0;border:2px solid #fff}
+#steps li{padding:16px;border-right:2px solid #fff;min-height:130px}
+#steps li:last-child{border:0}
+#steps b{display:block;font-size:2.8rem;font-stretch:62%;line-height:1}
+#steps span{display:block;font-weight:800;margin-top:12px;line-height:1.2}
+#steps li.done{background:#fff;color:var(--blue)}
+#steps li.done b::after{content:" \2713"}
+#steps li.now{color:var(--ink);background:repeating-linear-gradient(-45deg,var(--hi) 0 14px,#d3ef1f 14px 28px);background-size:200% 200%;animation:run 6s linear infinite}
+@keyframes run{to{background-position:100% 100%}}
+@media(prefers-reduced-motion:reduce){#steps li.now{animation:none}}
+.sheet{background:var(--paper);color:var(--ink);padding:56px 24px 80px;border-top:14px solid var(--hi)}
+.page{max-width:760px;margin:auto;font:1.15rem/1.75 Newsreader,Georgia,serif;overflow-wrap:anywhere}
+#save{background:var(--ink);color:#fff;margin-bottom:32px}
+.page h1,.page h2,.page h3{font-family:Archivo,Arial,sans-serif;font-stretch:75%;line-height:1.1}
+.page h1{font-size:clamp(2.4rem,6vw,3.8rem);margin:0 0 24px;text-transform:none;border-bottom:8px solid var(--ink);padding-bottom:20px}
+.page h2{font-size:1.9rem;margin:2em 0 .5em}
+.page h1+p::first-letter{float:left;font-size:4.6rem;line-height:.85;padding:6px 10px 0 0;color:var(--blue);font-weight:700}
+.page a{color:var(--blue);text-decoration-thickness:2px;text-decoration-color:#b9d600}
+.page table{display:block;overflow-x:auto;border-collapse:collapse;font-size:1rem}
+.page th,.page td{border-bottom:1px solid #0b0e2e33;padding:10px;text-align:left;min-width:120px}
+.page th{border-bottom:3px solid var(--ink)}
+.empty{text-align:center;font-style:italic;color:#545879}
+[hidden]{display:none}
+@media(max-width:720px){#steps{grid-template-columns:1fr}#steps li{min-height:0;border-right:0;border-bottom:2px solid #fff;display:flex;gap:16px;align-items:center}#steps span{margin:0}form button{width:100%}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <nav><span>CONTENT STUDIO</span><span>Five-agent newsroom</span></nav>
+  <h1>Drop a topic.<br>Get the <mark>story.</mark></h1>
+  <form id="form">
+    <input id="topic" required minlength="3" maxlength="200" aria-label="Topic" placeholder="What should we investigate?">
+    <button id="go">Start the presses →</button>
+  </form>
+  <div class="chips">
+    <button type="button">Impact of Artificial Intelligence in Healthcare</button>
+    <button type="button">Solar energy in Pakistan</button>
+    <button type="button">How remote work changes cities</button>
+  </div>
+  <p id="msg" role="status"></p>
+  <ol id="steps">
+    <li><b>01</b><span>Research</span></li>
+    <li><b>02</b><span>Strategy</span></li>
+    <li><b>03</b><span>Writing</span></li>
+    <li><b>04</b><span>Editing and fact-check</span></li>
+    <li><b>05</b><span>SEO</span></li>
+  </ol>
+</header>
+<main class="sheet">
+  <div class="page">
+    <button id="save" hidden>Download report ↓</button>
+    <article id="out"><p class="empty">The front page is blank. Your report will be printed here.</p></article>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let report = "";
+const mark = (done, running) => [...$("steps").children].forEach((li, i) =>
+  li.className = i < done ? "done" : running && i === done ? "now" : "");
+
+async function api(url, options) {
+  const r = await fetch(url, options);
+  const data = await r.json();
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Enter a topic of 3 to 200 characters.");
+  return data;
+}
+
+document.querySelectorAll(".chips button").forEach(b => b.onclick = () => {
+  $("topic").value = b.textContent;
+  $("topic").focus();
+});
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  $("go").disabled = true; $("save").hidden = true;
+  mark(0, true);
+  $("msg").textContent = "The agents are on it. This can take a few minutes.";
+  try {
+    const {id} = await api("/api/jobs", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({topic: $("topic").value})});
+    let job;
+    do {
+      job = await api("/api/jobs/" + id);
+      mark(job.done, job.status === "running");
+      if (job.status === "running") await new Promise(r => setTimeout(r, 2000));
+    } while (job.status === "running");
+    if (job.status === "failed") throw new Error("Generation failed. Check the server log.");
+    report = job.report;
+    $("out").innerHTML = DOMPurify.sanitize(marked.parse(report));
+    $("save").hidden = false;
+    $("msg").textContent = "Hot off the press. Scroll down to read it.";
+  } catch (err) { mark(0, false); $("msg").textContent = err.message; }
+  $("go").disabled = false;
+};
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([report], {type: "text/markdown"}));
+  a.download = "report.md";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+</script>
+</body>
+</html>

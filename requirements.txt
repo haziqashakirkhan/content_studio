@@ -1,0 +1,5 @@
+crewai[litellm]>=0.100
+fastapi
+uvicorn
+python-dotenv
+ddgs
