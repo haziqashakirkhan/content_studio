@@ -5,7 +5,6 @@ from crewai import LLM, Agent, Crew, Process, Task
 from crewai.tools import tool
 from ddgs import DDGS
 
-
 STAGES = [
     "Research",
     "Strategy",
@@ -37,8 +36,8 @@ def web_search(query: str) -> str:
             for item in results
         )
 
-    except Exception as error:
-        return f"Search failed: {str(error)}"
+    except Exception as error:  # noqa: BLE001
+        return f"Search failed: {error!s}"
 
 
 # --------------------------------------------------

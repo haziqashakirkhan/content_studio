@@ -9,6 +9,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+logger = logging.getLogger(__name__)
+
 load_dotenv()
 app = FastAPI(title="Content Studio")
 jobs: dict[str, dict] = {}
@@ -31,7 +33,7 @@ def work(job_id, topic):
         job["report"] = pipeline.run(topic, on_stage)
         job["status"] = "complete"
     except Exception:
-        logging.exception("Generation failed")
+        logger.exception("Generation failed")
         job["status"] = "failed"
     finally:
         busy.release()
